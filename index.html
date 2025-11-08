@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Gallery | Karya Siswa</title>
+    <style>
+        :root {
+            --cream: #F8F5F0;
+            --paper: #E8E3D9;
+            --taupe: #B7A99A;
+            --slate: #5C6B73;
+            --charcoal: #2A2D34;
+            --transition: all 0.3s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Lora', serif;
+            font-weight: 500;
+        }
+
+        /* Common Styles */
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.8rem;
+            background: var(--charcoal);
+            color: var(--cream);
+            text-decoration: none;
+            border-radius: 2px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            border: 1px solid var(--charcoal);
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: transparent;
+            color: var(--charcoal);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--charcoal);
+        }
+
+        .btn-outline:hover {
+            background: var(--charcoal);
+            color: var(--cream);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 5%;
+        }
+
+        .section-header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: var(--slate);
+            font-size: 1rem;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem 5%;
+            z-index: 100;
+            background: var(--cream);
+            border-bottom: 1px solid rgba(42, 45, 52, 0.1);
+            transition: var(--transition);
+        }
+
+        header.scrolled {
+            padding: 0.8rem 5%;
+            backdrop-filter: blur(5px);
+            background: rgba(248, 245, 240, 0.9);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--charcoal);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--slate);
+            font-size: 0.95rem;
+            font-weight: 400;
+            transition: var(--transition);
+        }
+
+        nav a:hover {
+            color: var(--charcoal);
+        }
+
+        /* Login Page */
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--paper);
+        }
+
+        .login-container {
+            background: var(--cream);
+            padding: 3rem;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--slate);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--taupe);
+            background: var(--cream);
+            font-size: 0.95rem;
+        }
+
+        /* Admin Dashboard */
+        .admin-header {
+            background: var(--charcoal);
+            color: var(--cream);
+            padding: 1rem 5%;
+        }
+
+        .admin-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-nav a {
+            color: var(--cream);
+        }
+
+        .dashboard {
+            padding: 2rem 5%;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* CRUD Forms */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--cream);
+            padding: 2rem;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Artwork Table */
+        .artwork-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .artwork-table th, 
+        .artwork-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--taupe);
+        }
+
+        .artwork-table th {
+            background: var(--paper);
+        }
+
+        .action-btn {
+            padding: 0.3rem 0.6rem;
+            margin-right: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        /* Gallery Page */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .art-card {
+            background: var(--paper);
+            padding: 1.5rem;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .art-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .art-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .artwork-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <h2 class="login-title">Admin Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Gallery (Hidden Initially) -->
+    <div id="mainGallery" style="display: none;">
+        <header id="header">
+            <div class="nav-container">
+                <a href="#" class="logo">Art Gallery</a>
+                <nav>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#gallery">Gallery</a></li>
+                        <li><a href="#artist">Artist</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#" id="adminLoginBtn">Admin</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <section class="hero" id="home">
+            <div class="container">
+                <h1>Student Art Gallery</h1>
+                <p>Showcasing creative works from talented students</p>
+                <a href="#gallery" class="btn">View Gallery</a>
+            </div>
+        </section>
+
+        <section class="gallery-section" id="gallery">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Featured Artworks</h2>
+                    <p class="section-subtitle">A collection of student creations</p>
+                </div>
+                
+                <div class="gallery-grid" id="artworkGrid">
+                    <!-- Artworks will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Admin Dashboard (Hidden Initially) -->
+    <div id="adminDashboard" style="display: none;">
+        <div class="admin-header">
+            <div class="admin-nav">
+                <a href="#" class="logo">Admin Dashboard</a>
+                <nav>
+                    <ul>
+                        <li><a href="#" id="logoutBtn">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="container">
+                <h2>Artwork Management</h2>
+                
+                <div class="admin-actions">
+                    <button id="addArtworkBtn" class="btn">Add New Artwork</button>
+                </div>
+                
+                <table class="artwork-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Artist</th>
+                            <th>Category</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="artworkTableBody">
+                        <!-- Artworks will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Artwork Modal -->
+    <div id="artworkModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Artwork</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            
+            <form id="artworkForm">
+                <input type="hidden" id="artworkId">
+                
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="artworkTitle">Title</label>
+                        <input type="text" id="artworkTitle" required>
+                    </div>
+                    
+                    <div class="form-group" style="flex: 1;">
+                        <label for="artworkArtist">Artist</label>
+                        <input type="text" id="artworkArtist" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="artworkCategory">Category</label>
+                        <select id="artworkCategory" required>
+                            <option value="painting">Painting</option>
+                            <option value="photography">Photography</option>
+                            <option value="digital">Digital Art</option>
+                            <option value="sculpture">Sculpture</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="flex: 1;">
+                        <label for="artworkMedium">Medium</label>
+                        <input type="text" id="artworkMedium" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="artworkImage">Image URL</label>
+                    <input type="text" id="artworkImage" required>
+                </div>
+                
+                <button type="submit" class="btn">Save Artwork</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        let artworks = [
+            {
+                id: 1,
+                title: "Harmoni Warna",
+                artist: "Ananda Putri",
+                category: "painting",
+                medium: "Oil on canvas",
+                image: "https://source.unsplash.com/random/600x400/?abstract,painting"
+            },
+            {
+                id: 2,
+                title: "Urban Portrait",
+                artist: "Rizky Pratama",
+                category: "photography",
+                medium: "Digital photography",
+                image: "https://source.unsplash.com/random/600x400/?portrait,photography"
+            },
+            {
+                id: 3,
+                title: "Digital Dreams",
+                artist: "Bintang Nugroho",
+                category: "digital",
+                medium: "Digital illustration",
+                image: "https://source.unsplash.com/random/600x400/?digital,art"
+            }
+        ];
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const mainGallery = document.getElementById('mainGallery');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const loginForm = document.getElementById('loginForm');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const artworkGrid = document.getElementById('artworkGrid');
+        const artworkTableBody = document.getElementById('artworkTableBody');
+        const addArtworkBtn = document.getElementById('addArtworkBtn');
+        const artworkModal = document.getElementById('artworkModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const artworkForm = document.getElementById('artworkForm');
+        const closeModal = document.querySelector('.close-modal');
+        
+        // Form fields
+        const artworkId = document.getElementById('artworkId');
+        const artworkTitle = document.getElementById('artworkTitle');
+        const artworkArtist = document.getElementById('artworkArtist');
+        const artworkCategory = document.getElementById('artworkCategory');
+        const artworkMedium = document.getElementById('artworkMedium');
+        const artworkImage = document.getElementById('artworkImage');
+
+        // Current User
+        let currentUser = null;
+
+        // Initialize
+        renderGallery();
+        renderAdminTable();
+
+        // Event Listeners
+        loginForm.addEventListener('submit', handleLogin);
+        adminLoginBtn?.addEventListener('click', showAdminLogin);
+        logoutBtn?.addEventListener('click', handleLogout);
+        addArtworkBtn?.addEventListener('click', () => openModal('add'));
+        closeModal.addEventListener('click', () => artworkModal.style.display = 'none');
+        artworkForm.addEventListener('submit', handleArtworkSubmit);
+
+        // Click outside modal to close
+        window.addEventListener('click', (e) => {
+            if (e.target === artworkModal) {
+                artworkModal.style.display = 'none';
+            }
+        });
+
+        // Functions
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple validation (in real app, you'd check against a database)
+            if (username === 'admin' && password === 'admin123') {
+                currentUser = { username };
+                loginPage.style.display = 'none';
+                adminDashboard.style.display = 'block';
+                
+                // Clear form
+                loginForm.reset();
+            } else {
+                alert('Invalid credentials');
+            }
+        }
+
+        function showAdminLogin(e) {
+            e.preventDefault();
+            mainGallery.style.display = 'none';
+            loginPage.style.display = 'flex';
+        }
+
+        function handleLogout(e) {
+            e.preventDefault();
+            currentUser = null;
+            adminDashboard.style.display = 'none';
+            mainGallery.style.display = 'block';
+        }
+
+        function renderGallery() {
+            artworkGrid.innerHTML = '';
+            
+            artworks.forEach(art => {
+                const artCard = document.createElement('div');
+                artCard.className = 'art-card';
+                artCard.innerHTML = `
+                    <img src="${art.image}" alt="${art.title}" class="art-image">
+                    <div class="art-info">
+                        <h3>${art.title}</h3>
+                        <div class="art-meta">
+                            <span>${art.medium}</span>
+                            <span>${art.artist}</span>
+                        </div>
+                    </div>
+                `;
+                artworkGrid.appendChild(artCard);
+            });
+        }
+
+        function renderAdminTable() {
+            artworkTableBody.innerHTML = '';
+            
+            artworks.forEach(art => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${art.title}</td>
+                    <td>${art.artist}</td>
+                    <td>${art.category}</td>
+                    <td>
+                        <button class="btn action-btn edit-btn" data-id="${art.id}">Edit</button>
+                        <button class="btn action-btn btn-outline delete-btn" data-id="${art.id}">Delete</button>
+                    </td>
+                `;
+                artworkTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openModal('edit', btn.dataset.id));
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteArtwork(btn.dataset.id));
+            });
+        }
+
+        function openModal(action, id = null) {
+            if (action === 'add') {
+                modalTitle.textContent = 'Add New Artwork';
+                artworkForm.reset();
+                artworkId.value = '';
+            } else if (action === 'edit') {
+                modalTitle.textContent = 'Edit Artwork';
+                const artwork = artworks.find(a => a.id == id);
+                
+                if (artwork) {
+                    artworkId.value = artwork.id;
+                    artworkTitle.value = artwork.title;
+                    artworkArtist.value = artwork.artist;
+                    artworkCategory.value = artwork.category;
+                    artworkMedium.value = artwork.medium;
+                    artworkImage.value = artwork.image;
+                }
+            }
+            
+            artworkModal.style.display = 'flex';
+        }
+
+        function handleArtworkSubmit(e) {
+            e.preventDefault();
+            
+            const artworkData = {
+                title: artworkTitle.value,
+                artist: artworkArtist.value,
+                category: artworkCategory.value,
+                medium: artworkMedium.value,
+                image: artworkImage.value
+            };
+            
+            if (artworkId.value) {
+                // Update existing artwork
+                const id = parseInt(artworkId.value);
+                artworks = artworks.map(a => a.id === id ? { id, ...artworkData } : a);
+            } else {
+                // Add new artwork
+                const newId = artworks.length > 0 ? Math.max(...artworks.map(a => a.id)) + 1 : 1;
+                artworks.push({ id: newId, ...artworkData });
+            }
+            
+            // Update displays
+            renderGallery();
+            renderAdminTable();
+            
+            // Close modal
+            artworkModal.style.display = 'none';
+        }
+
+        function deleteArtwork(id) {
+            if (confirm('Are you sure you want to delete this artwork?')) {
+                artworks = artworks.filter(a => a.id != id);
+                renderGallery();
+                renderAdminTable();
+            }
+        }
+    </script>
+</body>
+</html>
